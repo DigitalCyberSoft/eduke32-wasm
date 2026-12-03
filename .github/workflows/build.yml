@@ -27,14 +27,14 @@ jobs:
   web:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Set up Emscripten
-        uses: mymindstorm/setup-emsdk@v14
+        uses: emscripten-core/setup-emsdk@v16
         with:
           version: 6.0.5
           actions-cache-folder: emsdk-cache
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
       - name: Build multiplayer transport bundle
@@ -55,7 +55,7 @@ jobs:
           sed -i "s/__BUILD_ID__/${BUILD_ID}/g" eduke32-wasm-web/index.html
           zip -r eduke32-wasm-web.zip eduke32-wasm-web
       - name: Upload web bundle artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: eduke32-wasm-web
           path: eduke32-wasm-web.zip
@@ -73,7 +73,7 @@ jobs:
     container: fedora:latest        # libdatachannel-devel etc. ship in Fedora's repos (Ubuntu apt lacks it)
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install deps
         run: |
           dnf -y install gcc-c++ make git which \
@@ -90,7 +90,7 @@ jobs:
           sha256sum -c assets/shareware/SHA256SUMS
           cp assets/shareware/DUKE3D.GRP assets/shareware/LICENSE.TXT eduke32-native-linux/
           ls -la eduke32-native-linux/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: success()
         with: { name: eduke32-native-linux, path: eduke32-native-linux }
 
@@ -101,14 +101,14 @@ jobs:
     env:
       LIBDATACHANNEL_TAG: v0.24.5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install deps (Homebrew)
         # secp256k1 is the formula name (installs libsecp256k1.pc); there is NO
         # libdatachannel formula -- it is built from source below.
         run: brew install sdl2 sdl2_mixer secp256k1 miniupnpc openssl@3 flac libvorbis pkg-config cmake ninja
       - name: Cache libdatachannel
         id: cache-ldc
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/ldc-prefix
           key: ldc-macos-${{ env.LIBDATACHANNEL_TAG }}
@@ -144,7 +144,7 @@ jobs:
           shasum -a 256 -c assets/shareware/SHA256SUMS
           cp assets/shareware/DUKE3D.GRP assets/shareware/LICENSE.TXT eduke32-native-macos/
           ls -la eduke32-native-macos/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: success()
         with: { name: eduke32-native-macos, path: eduke32-native-macos }
 
@@ -159,7 +159,7 @@ jobs:
       run:
         shell: msys2 {0}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: msys2/setup-msys2@v2
         with:
           msystem: MINGW64
@@ -173,7 +173,7 @@ jobs:
             mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja make git
       - name: Cache source-built deps
         id: cache-deps
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: deps-prefix
           key: win-deps-${{ env.LIBDATACHANNEL_TAG }}-${{ env.SECP256K1_TAG }}
@@ -238,7 +238,7 @@ jobs:
           # mingw runtime DLLs the exe links (SDL2, openssl, curl, gcc runtime...)
           for f in $(ldd eduke32.exe | awk '/mingw64/ {print $3}' | sort -u); do cp "$f" eduke32-native-windows/; done
           ls -la eduke32-native-windows/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: success()
         with: { name: eduke32-native-windows, path: eduke32-native-windows }
 
@@ -250,7 +250,7 @@ jobs:
     needs: [web, native-linux, native-macos, native-windows]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: dist
       - name: Package release assets (one archive per platform)
@@ -276,7 +276,7 @@ jobs:
           fi
           ls -la assets/
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: assets/*
           generate_release_notes: true
